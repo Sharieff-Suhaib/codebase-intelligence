@@ -1,82 +1,43 @@
-import git
-import os
-git.Repo.clone_from(
-    "https://github.com/pallets/flask.git","repo"
+from clone_repo import clone_repository
+from loader import load_python_files
+from chunker import create_chunks
+from embedding import create_embeddings, model
+from vector_store import create_faiss_index, search_query
+
+
+clone_repository(
+    "https://github.com/pallets/flask.git",
+    "repo"
 )
 
-documents = []
+documents = load_python_files("repo")
 
-for root,dir,files in os.walk("repo"):
-  for file in files:
-    if file.endswith(".py"):
-      path = os.path.join(root,file)
+print(f"Loaded {len(documents)} documents")
 
-      try:
-        with open(path,"r",encoding="utf-8") as f:
-          text = f.read()
+all_chunks = create_chunks(documents)
 
-          documents.append({
-              "file" : path,
-              "content" : text
-          })
-      except:
-        pass
-print(len(documents))
+print(f"Created {len(all_chunks)} chunks")
 
+embeddings = create_embeddings(all_chunks)
 
+index = create_faiss_index(embeddings)
 
-def chunk_text(text,chunk_size=500):
-  chunks = []
+query = "Explain the code base fully"
 
-  for i in range(0,len(text),chunk_size):
-    chunks.append(text[i:i+chunk_size])
-  return chunks
+results = search_query(
+    query,
+    model,
+    index,
+    all_chunks
+)
 
-
-all_chunks = []
-
-for doc in documents:
-  chunks = chunk_text(doc["content"])
-  
-  for chunk in chunks:
-    all_chunks.append({
-        "file" : doc["file"],
-        "chunk" : chunk
-    })
-print(len(all_chunks))
-
-
-
-from sentence_transformers import SentenceTransformer
-
-model = SentenceTransformer("all-MiniLM-L6-v2")
-
-texts = [chunk["chunk"] for chunk in all_chunks]
-embeddings = model.encode(texts)
-# print(embeddings[0])
-
-
-
-import faiss
-import numpy as np
-dimension = embeddings.shape[1]
-
-index = faiss.IndexFlatL2(dimension)
-index.add(np.array(embeddings))
-
-query = """Explain the code base fully"""
-query_vec = model.encode([query])
-D,I = index.search(np.array(query_vec), k=5)
-
-
-
-for idx in I[0]:
+for result in results:
 
     print("=" * 80)
 
     print("FILE:")
-    print(all_chunks[idx]["file"])
+    print(result["file"])
 
     print()
 
-    print(all_chunks[idx]["chunk"][:500])
+    print(result["chunk"][:500])
