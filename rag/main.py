@@ -3,7 +3,7 @@ from loader import load_python_files
 from chunker import create_chunks
 from embedding import create_embeddings, model
 from vector_store import create_faiss_index, search_query
-
+from generate import generate_response
 
 clone_repository(
     "https://github.com/pallets/flask.git",
@@ -24,20 +24,15 @@ index = create_faiss_index(embeddings)
 
 query = "Explain the code base fully"
 
-results = search_query(
+context = search_query(
     query,
     model,
     index,
     all_chunks
 )
 
-for result in results:
+answer = generate_response(query,context)
+print("AI response\n")
+print(answer)
 
-    print("=" * 80)
 
-    print("FILE:")
-    print(result["file"])
-
-    print()
-
-    print(result["chunk"][:500])
