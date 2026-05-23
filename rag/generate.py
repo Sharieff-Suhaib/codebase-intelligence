@@ -12,21 +12,7 @@ client = InferenceClient(
 )
 
 
-def generate_response(query,context):
-    prompt = f"""
-    You are an AI codebase assistant.
-
-    Answer the question using ONLY the provided code context.
-
-    Question:
-    {query}
-
-    Code Context:
-    {context}
-
-    Answer clearly and technically.
-    """
-
+def generate_response(prompt):
     response = client.chat.completions.create(
         model = "meta-llama/Llama-3.1-8B-Instruct",
         messages=[
