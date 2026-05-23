@@ -1,6 +1,16 @@
 import os
-def load_python_files(repo_folder="repo"):
+def load_code_files(repo_folder="repo"):
   documents = []
+  SUPPORTED_EXTENSIONS = {
+      ".py": "python",
+      ".js": "javascript",
+      ".ts": "typescript",
+      ".java": "java",
+      ".cpp": "c++",
+      ".c": "c",
+      ".go": "go",
+      ".rs": "rust"
+  }
   ignored_dirs = {
         "tests",
         "__pycache__",
@@ -17,18 +27,20 @@ def load_python_files(repo_folder="repo"):
     ]
     for file in files:
         path = os.path.join(root,file)
-        if (
-            file.endswith(".py") and "test" not in file.lower()
-        ):
-          try:
-            with open(path,"r",encoding="utf-8") as f:
-              text = f.read()
+        extension = os.path.splitext(file)[1]
+        if extension not in SUPPORTED_EXTENSIONS: continue
 
-              documents.append({
-                  "file" : path,
-                  "content" : text
-              })
-          except:
-            pass
+        try:
+          with open(path,"r",encoding="utf-8") as f:
+            text = f.read()
+            if len(text.strip()) == 0:
+              continue
+            documents.append({
+                "file" : path,
+                "language": SUPPORTED_EXTENSIONS[extension],
+                "content" : text
+            })
+        except:
+          pass
   # print(len(documents))
   return documents

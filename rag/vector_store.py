@@ -36,8 +36,7 @@ def search_query(
 
         results.append({
             "file": chunk_data["file"],
-            "type": chunk_data["type"],
-            "name": chunk_data["name"],
+            "language": chunk_data["language"],
             "chunk": chunk_data["chunk"],
             "score": float(similarity_score)
         })
@@ -59,8 +58,7 @@ def build_prompt(query, results):
 
         context += f"""
         FILE: {result['file']}
-        TYPE: {result['type']}
-        NAME: {result['name']}
+        LANGUAGE: {result['language']}
 
         CODE:
         {result['chunk']}

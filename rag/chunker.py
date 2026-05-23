@@ -1,39 +1,31 @@
-import ast
+def chunk_text(
+    text,
+    chunk_size=1200,
+    overlap=200
+):
+    chunks = []
+    start = 0
+    text_length = len(text)
+    while start < text_length:
+        end = start + chunk_size
+        chunk = text[start:end]
+        chunks.append(chunk)
+        start += chunk_size - overlap
+    return chunks
 
 
-def extract_code_chunks(documents):
-
+def create_chunks(documents):
     all_chunks = []
     for doc in documents:
-        code = doc["content"]
-        try:
-            tree = ast.parse(code)
-            for node in ast.walk(tree):
-                if isinstance(node, ast.FunctionDef):
-                    function_code = ast.get_source_segment(
-                        code,
-                        node
-                    )
+        chunks = chunk_text(
+            doc["content"]
+        )
+        for i, chunk in enumerate(chunks):
+            all_chunks.append({
+                "file": doc["file"],
+                "language": doc["language"],
+                "chunk_id": i,
+                "chunk": chunk
+            })
 
-                    all_chunks.append({
-                        "file": doc["file"],
-                        "type": "function",
-                        "name": node.name,
-                        "chunk": function_code
-                    })
-                elif isinstance(node, ast.ClassDef):
-                    class_code = ast.get_source_segment(
-                        code,
-                        node
-                    )
-
-                    all_chunks.append({
-                        "file": doc["file"],
-                        "type": "class",
-                        "name": node.name,
-                        "chunk": class_code
-                    })
-
-        except Exception as e:
-            print(f"AST parsing failed for {doc['file']}")
     return all_chunks

@@ -1,28 +1,26 @@
 from clone_repo import clone_repository
-from loader import load_python_files
-from chunker import extract_code_chunks
+from loader import load_code_files
+from chunker import create_chunks
 from embedding import create_embeddings, model
 from vector_store import create_faiss_index, search_query, build_prompt
 from generate import generate_response
 
 clone_repository(
-    "https://github.com/pallets/flask.git",
+    "https://github.com/hiteshchoudhary/js-hindi-youtube.git",
     "repo"
 )
 
-documents = load_python_files("repo")
+documents = load_code_files("repo")
 
-# print(f"Loaded {len(documents)} documents")
 
-all_chunks = extract_code_chunks(documents)
+all_chunks = create_chunks(documents)
 
-# print(f"Created {len(all_chunks)} chunks")
 
 embeddings = create_embeddings(all_chunks)
 
 index = create_faiss_index(embeddings)
 
-query = "Explain the code of teardown_request"
+query = "Explain the promises.js file in this repo in one line"
 
 results = search_query(
     query,
