@@ -12,17 +12,17 @@ clone_repository(
 
 documents = load_python_files("repo")
 
-print(f"Loaded {len(documents)} documents")
+# print(f"Loaded {len(documents)} documents")
 
 all_chunks = extract_code_chunks(documents)
 
-print(f"Created {len(all_chunks)} chunks")
+# print(f"Created {len(all_chunks)} chunks")
 
 embeddings = create_embeddings(all_chunks)
 
 index = create_faiss_index(embeddings)
 
-query = "Explain the code base fully"
+query = "Explain the code of teardown_request"
 
 results = search_query(
     query,

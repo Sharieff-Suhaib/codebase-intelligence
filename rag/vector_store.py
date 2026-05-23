@@ -17,7 +17,7 @@ def search_query(
     model,
     index,
     all_chunks,
-    k=5
+    k=2
 ):
     query_vec = model.encode([query])
     query_vec = np.array(
@@ -78,6 +78,8 @@ def build_prompt(query, results):
 
         Repository Context:
         {context}
+        Only explain the actual implementation.
+        Ignore tests and examples.
     """
 
     return prompt
